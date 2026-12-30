@@ -225,6 +225,12 @@ python api/create_tables.py
 
 Start the backend with `uvicorn api.main:app --reload`. The backend loads `DATABASE_URL` from the root `.env` file at startup.
 
+### Hosted Neon database
+
+The Neon CLI links the project and stores its connection variables in the root `.env` file. This file is ignored by Git and must not be committed. To connect the deployed backend, add the Neon production branch's `DATABASE_URL` as an environment variable in the Render service; the local `.env` file is not uploaded to Render. Do not use a `localhost` URL for the deployed service.
+
+Run `python api/create_tables.py` with `DATABASE_URL` set to the Neon database to create the application tables. The backend accepts standard PostgreSQL URLs and selects the psycopg 3 driver used by this project.
+
 ### Current database setup
 
 - `DATABASE_URL` is loaded from the environment at startup.
@@ -316,7 +322,7 @@ Interactive API documentation is available at `http://localhost:8000/docs` when 
 
 The application is deployed as two separate services. The React frontend is built with Vite and hosted on Vercel at [dna-decoding-full-stack.vercel.app](https://dna-decoding-full-stack.vercel.app/). The FastAPI backend is hosted separately on Render and provides the `/decode` endpoint.
 
-The production frontend uses the `VITE_API_URL` environment variable to locate the deployed Render API. When a decode request is submitted, the browser sends the sequence data from the Vercel frontend to the backend on Render, which performs the decoding and returns the results as JSON.
+The production frontend uses the `VITE_API_URL` environment variable to locate the deployed Render API. The Render backend also requires `DATABASE_URL` to be set to the hosted Neon database connection string in the Render service's environment. When a decode request is submitted, the browser sends the sequence data from the Vercel frontend to the backend on Render, which performs the decoding and returns the results as JSON.
 
 The backend CORS configuration permits requests from both the local Vite development server and the deployed Vercel frontend. The Render service may take longer to respond to its first request after inactivity because of a cold start.
 
