@@ -225,6 +225,12 @@ python api/create_tables.py
 
 Start the backend with `uvicorn api.main:app --reload`. The backend loads `DATABASE_URL` from the root `.env` file at startup.
 
+### Hosted Neon database
+
+The Neon CLI links the project and stores its connection variables in the root `.env` file. This file is ignored by Git and must not be committed. To connect the deployed backend, add the Neon production branch's `DATABASE_URL` as an environment variable in the Render service; the local `.env` file is not uploaded to Render. Do not use a `localhost` URL for the deployed service.
+
+Run `python api/create_tables.py` with `DATABASE_URL` set to the Neon database to create the application tables. The backend accepts standard PostgreSQL URLs and selects the psycopg 3 driver used by this project.
+
 ### Current database setup
 
 - `DATABASE_URL` is loaded from the environment at startup.
@@ -316,7 +322,7 @@ Interactive API documentation is available at `http://localhost:8000/docs` when 
 
 The application is deployed as two separate services. The React frontend is built with Vite and hosted on Vercel at [dna-decoding-full-stack.vercel.app](https://dna-decoding-full-stack.vercel.app/). The FastAPI backend is hosted separately on Render and provides the `/decode` endpoint.
 
-The production frontend uses the `VITE_API_URL` environment variable to locate the deployed Render API. When a decode request is submitted, the browser sends the sequence data from the Vercel frontend to the backend on Render, which performs the decoding and returns the results as JSON.
+The production frontend uses the `VITE_API_URL` environment variable to locate the deployed Render API. The Render backend also requires `DATABASE_URL` to be set to the hosted Neon database connection string in the Render service's environment. When a decode request is submitted, the browser sends the sequence data from the Vercel frontend to the backend on Render, which performs the decoding and returns the results as JSON.
 
 The backend CORS configuration permits requests from both the local Vite development server and the deployed Vercel frontend. The Render service may take longer to respond to its first request after inactivity because of a cold start.
 
@@ -384,7 +390,7 @@ npm run build
 
 The current verified frontend status is 12 passing tests across 4 test files, with linting and the production build passing. Backend tests require the dependencies in `requirements.txt` to be installed in the active Python environment.
 
-GitHub Actions runs the backend and frontend checks on every push and pull request. The workflow uses Python 3.14 and Node.js 22, installs each project's dependencies, runs `pytest` for the backend, and runs the frontend test and lint commands.
+GitHub Actions runs the backend and frontend checks on pushes to `main` and on pull requests. The workflow uses Python 3.14 and Node.js 22, installs each project's dependencies, runs `pytest` for the backend, and runs the frontend test and lint commands.
 
 ## Development Progress
 
@@ -406,7 +412,7 @@ Stage 2 strengthened the application's reliability, maintainability, test covera
 - [x] **Testing:** Added decoder unit tests and API tests for `POST /decode`, including invalid input, error responses, boundary conditions, request validation, and CORS behavior.
 - [x] **Frontend testing:** Added component and workflow tests for rendering, input controls, successful decoding, API errors, connection failures, loading feedback, disabled-button behavior, and result rendering. The current frontend suite has 12 passing tests across 4 files.
 - [x] **Validation and error handling:** Added request validation at the Pydantic and API layers while retaining decoder-level checks. Expected client errors are returned as consistent `400` or `422` responses.
-- [x] **Continuous integration:** Added GitHub Actions workflow checks for backend tests, frontend tests, and frontend linting on every push and pull request.
+- [x] **Continuous integration:** Added GitHub Actions workflow checks for backend tests, frontend tests, and frontend linting on pushes to `main` and pull requests.
 - [x] **Code quality:** Improved naming and documentation in the decoder and API layers, centralized repeated frontend result handling, and cleaned up request construction and formatting without changing behavior.
 - [x] **Performance assessment:** Established profiling and benchmarking practices before optimization, with benchmarking focused on large-input processing and end-to-end conversion throughput.
 - [x] **Decoder optimization:** Identified the conversion hot path, replaced Python-heavy character rebuilding with faster string translation and validation patterns, and verified results on the 100K and 1M base fixtures.

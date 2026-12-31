@@ -6,3 +6,5 @@ tests/generate_strands.py
 tests/new_test.txt
 frontend/.env
 .env
+.neon
+node_modules/
