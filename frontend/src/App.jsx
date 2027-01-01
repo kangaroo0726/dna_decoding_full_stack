@@ -1,10 +1,12 @@
 import "./App.css";
 import { useState } from "react";
-import { DnaInput } from "./components/DnaInput.jsx"
-import { DecodeButton } from "./components/DecodeButton.jsx"
+import { Routes, Route, Link } from 'react-router-dom';
+import Authenticator from "./Authenticator.jsx";
+import { DnaInput } from "./components/DnaInput.jsx";
+import { DecodeButton } from "./components/DecodeButton.jsx";
 import { Results } from "./components/Results.jsx";
 
-function App() {
+function DecoderPage() {
   const [strand, setStrand] = useState("");
   const [strandType, setStrandType] = useState("template");
   const [fiveToThree, setFiveToThree] = useState(false);
@@ -57,6 +59,22 @@ function App() {
       <Results converted={ converted } proteins={ proteins }/>
     </div>
   );
+}
+
+function App() {
+  return (
+    <>
+      <nav>
+        <Link to="/">DNA Decoder</Link>
+        <Link to="/login">Login</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={ <DecoderPage/> } />
+        <Route path="/login" element={ <Authenticator/> } />
+      </Routes>
+    </>
+  )
 }
 
 export default App;
