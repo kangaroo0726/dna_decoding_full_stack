@@ -9,7 +9,12 @@ from .authenticator import require_user
 
 app = FastAPI()
 
-origins = ["http://localhost:5173", "https://dna-decoding-full-stack.vercel.app"]
+origins = [
+    "http://localhost:5173",
+    "https://dna-decoding-full-stack.vercel.app",
+    "https://decodedna.tech",
+    "https://www.decodedna.tech",
+]
 
 app.add_middleware(
     CORSMiddleware,
