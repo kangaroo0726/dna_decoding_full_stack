@@ -33,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/dna_decoder
+      NEON_AUTH_BASE_URL: https://auth.example.invalid
     services:
       postgres:
         image: postgres:16

@@ -1,11 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import App from "../App.jsx";
+
+function renderApp() {
+	return render(
+		<MemoryRouter>
+			<App />
+		</MemoryRouter>
+	);
+}
 
 describe("App", () => {
 	it("renders the decoder interface", () => {
-		render(<App />);
+		renderApp();
 
 		expect(screen.getByRole("heading", { name: "DNA Decoder" })).toBeInTheDocument();
 		expect(screen.getByRole("textbox", { name: "Sequence" })).toBeInTheDocument();
@@ -31,7 +40,7 @@ describe("App", () => {
         )
     );
 
-    render(<App />);
+    renderApp();
 
     const input = screen.getByRole("textbox", {
         name: "Sequence"
@@ -59,7 +68,7 @@ describe("App", () => {
             )
         );
 
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole("button", { name: "Decode" }));
 
@@ -72,7 +81,7 @@ describe("App", () => {
 
         vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("Network error"))));
 
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole("button", { name: "Decode" }));
 
@@ -89,7 +98,7 @@ describe("App", () => {
 
         vi.stubGlobal("fetch", vi.fn(() => pendingRequest));
 
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole("button", { name: "Decode" }));
 
