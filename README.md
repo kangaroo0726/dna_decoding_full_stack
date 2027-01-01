@@ -4,7 +4,7 @@ DNA Decoder is a full-stack web application that converts DNA and mRNA sequences
 
 ## Live Demo
 
-Click [here](https://dna-decoding-full-stack.vercel.app/ "DNA Decoder").
+Visit [decodedna.tech](https://www.decodedna.tech/ "DNA Decoder"). The apex domain redirects to the `www` address.
 
 Note: The backend may take longer than usual to respond to the first request after a period of inactivity due to a cold start. Subsequent requests should respond normally.
 
@@ -185,13 +185,14 @@ The frontend is then available at `http://localhost:5173`.
 
 ### Environment Variable
 
-Create a file named `.env` inside the `frontend/` directory with the backend URL:
+Create a file named `.env` inside the `frontend/` directory with the local backend URL and the Neon Auth URL for the branch where Auth is enabled:
 
 ```env
 VITE_API_URL=http://localhost:8000
+VITE_NEON_AUTH_URL=https://your-neon-auth-url
 ```
 
-The Vite development server must be restarted after changes to environment variables. The local frontend origin is already permitted by the backend CORS configuration.
+`VITE_NEON_AUTH_URL` is the public Auth URL shown in Neon; use the URL exactly as provided. Vite variables are included in the frontend build, so do not put secrets in them. Restart the Vite development server after changing these values. The local frontend origin is allowed by the backend CORS configuration.
 
 ## Database
 
@@ -215,7 +216,10 @@ The example connection uses the `postgres` user, the password `postgres`, and Po
 
 ```env
 DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/dna_decoder
+NEON_AUTH_BASE_URL=https://your-neon-auth-url
 ```
+
+`NEON_AUTH_BASE_URL` must be the Auth URL for the same Neon branch configured in the frontend. The backend reads it at startup to verify Neon Auth tokens.
 
 After PostgreSQL is running and the dependencies are installed, create the tables from the project root:
 
@@ -227,7 +231,7 @@ Start the backend with `uvicorn api.main:app --reload`. The backend loads `DATAB
 
 ### Hosted Neon database
 
-The Neon CLI links the project and stores its connection variables in the root `.env` file. This file is ignored by Git and must not be committed. To connect the deployed backend, add the Neon production branch's `DATABASE_URL` as an environment variable in the Render service; the local `.env` file is not uploaded to Render. Do not use a `localhost` URL for the deployed service.
+The Neon CLI links the project and stores its connection variables in the root `.env` file. This file is ignored by Git and must not be committed. To connect the deployed backend, add the Neon production branch's `DATABASE_URL` and `NEON_AUTH_BASE_URL` as environment variables in the Render service; the local `.env` file is not uploaded to Render. Do not use a `localhost` URL for the deployed service.
 
 Run `python api/create_tables.py` with `DATABASE_URL` set to the Neon database to create the application tables. The backend accepts standard PostgreSQL URLs and selects the psycopg 3 driver used by this project.
 
@@ -320,11 +324,14 @@ Interactive API documentation is available at `http://localhost:8000/docs` when 
 
 ## Deployment
 
-The application is deployed as two separate services. The React frontend is built with Vite and hosted on Vercel at [dna-decoding-full-stack.vercel.app](https://dna-decoding-full-stack.vercel.app/). The FastAPI backend is hosted separately on Render and provides the `/decode` endpoint.
+The application is deployed as two separate services. The React frontend is built with Vite and hosted on Vercel at [www.decodedna.tech](https://www.decodedna.tech/); `decodedna.tech` redirects to the `www` domain. The FastAPI backend is hosted separately on Render and provides the `/decode` and `/private-route` endpoints.
 
-The production frontend uses the `VITE_API_URL` environment variable to locate the deployed Render API. The Render backend also requires `DATABASE_URL` to be set to the hosted Neon database connection string in the Render service's environment. When a decode request is submitted, the browser sends the sequence data from the Vercel frontend to the backend on Render, which performs the decoding and returns the results as JSON.
+Set these frontend environment variables in Vercel, then redeploy so Vite includes them in the production build:
 
-The backend CORS configuration permits requests from both the local Vite development server and the deployed Vercel frontend. The Render service may take longer to respond to its first request after inactivity because of a cold start.
+- `VITE_API_URL`: the Render API's HTTPS URL (not `localhost`).
+- `VITE_NEON_AUTH_URL`: the Neon Auth URL for the branch used by the app.
+
+Set `DATABASE_URL` and `NEON_AUTH_BASE_URL` for the same Neon branch in the Render service's environment. Add `https://decodedna.tech` and `https://www.decodedna.tech` to Neon Auth's trusted domains. The backend CORS configuration allows both custom-domain origins, the previous Vercel domain, and the local Vite development origin. The Render service may take longer to respond to its first request after inactivity because of a cold start.
 
 ## Testing
 
@@ -425,7 +432,7 @@ Stage 3 is introducing persistence and account support, extending the public dec
 
 - [x] **Data persistence foundation:** Added SQLAlchemy configuration, a shared declarative base, and the current schema for users, saved sequences, and decoding history.
 - [ ] **Database integration:** Connect the application to a managed PostgreSQL database and finalize environment configuration for deployment.
-- [ ] **Account management:** Implement registration, login, logout, password hashing, authentication, authorization, and user profiles.
+- [ ] **Account management:** Complete the sign-up/sign-in/sign-out UI and session handling with Neon Auth, which manages credentials and sessions.
 - [ ] **Access control:** Add protected frontend routes and API endpoints, ensuring that user-specific data is accessible only to its owner.
 - [ ] **Security:** Apply secure session and authentication practices together with appropriate protections for public API endpoints.
 - [ ] **Decoder capabilities:** Extend the current DNA functionality where additional features provide practical value.
