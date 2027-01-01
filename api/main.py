@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from typing import Literal
 from .database import get_db
 from sqlalchemy.orm import Session
+from .authenticator import require_user
 
 app = FastAPI()
 
@@ -34,4 +35,9 @@ def decode_dna(request: DecodeRequest, db: Session = Depends(get_db)):
         converted, proteins = decode(request.strand, request.strand_type, request.five_to_three)
         return {"converted": converted, "proteins": proteins}
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        raise HTTPException(status_code=400, detail=str(error))\
+
+
+@app.get("/private-route")
+def private_route(user=Depends(require_user)):
+    return {"user_id": user["sub"]}
